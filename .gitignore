@@ -1,0 +1,56 @@
+# Environment and credentials
+.env
+*.env
+!config.env.example
+
+# Private documentation with secrets
+AUTOROVER_DOCUMENTATION.md
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+ENV/
+env/
+.venv/
+
+# Virtual environments
+webapp/venv/
+
+# Uploaded images and session data
+webapp/uploads/*
+!webapp/uploads/.gitkeep
+webapp/analysis.json
+
+# Reports (may contain sensitive data)
+reports/*
+!reports/.gitkeep
+
+# Logs
+logs/*
+!logs/.gitkeep
+
+# Images
+images/pending/*
+images/analyzed/*
+!images/pending/.gitkeep
+!images/analyzed/.gitkeep
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Tokens and cache
+*.token
+*.cache
+procore_token.json

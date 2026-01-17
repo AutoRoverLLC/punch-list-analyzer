@@ -1,0 +1,127 @@
+# AutoRover.com Backend Development Prompt for Replit
+
+## Project Overview
+Build the backend for AutoRover.com - a punch list image upload and management system that integrates with the Procore API. This will serve as the backend for a Procore embedded Side Panel application.
+
+## Core Functionality Required
+
+### 1. Image Upload System
+- Create an endpoint for users to upload images (photos of punch list items)
+- Store images securely (use Replit's storage or integrate with cloud storage like AWS S3 or Cloudinary)
+- Generate unique IDs for each uploaded image
+- Support multiple image formats (JPEG, PNG, HEIC)
+- Implement image compression/optimization for faster loading
+
+### 2. Punch List Item Management
+- Create CRUD endpoints for punch list items:
+  - POST /api/punch-items - Create new item with image
+  - GET /api/punch-items - List all items (with pagination)
+  - GET /api/punch-items/:id - Get single item
+  - PUT /api/punch-items/:id - Update item
+  - DELETE /api/punch-items/:id - Delete item
+
+### 3. Punch List Item Data Model
+Each punch list item should have:
+- id: unique identifier
+- image_url: URL to the uploaded image
+- description: observational description (NOT demanding - e.g., "There are cans on the counter" instead of "Put the cans away")
+- location: where in the apartment/property
+- status: pending, in_progress, completed
+- created_at: timestamp
+- updated_at: timestamp
+- procore_item_id: ID from Procore (after sync)
+
+### 4. Procore API Integration
+Integrate with Procore's REST API to sync punch list items:
+
+**OAuth Credentials (from our app):**
+- Client ID: ppdoB40LEwk70acUUMBAo2_Lpns9PFWR
+- Sandbox Client ID: 2PR_N3dD9E-7QOnrPeLri8rbfoZIYTx0kW
+- Redirect URI: https://autorover.com
+
+**Key Procore API Endpoints to integrate:**
+- POST /rest/v1.0/projects/{project_id}/punch_items - Create punch item
+- GET /rest/v1.0/projects/{project_id}/punch_items - List punch items
+- PATCH /rest/v1.0/projects/{project_id}/punch_items/{id} - Update punch item
+- POST /rest/v1.0/projects/{project_id}/image_uploads - Upload image to Procore
+
+**Procore API Documentation:** https://developers.procore.com/reference/rest/v1/punch-items
+
+### 5. Sync Functionality
+- Create endpoint POST /api/sync-to-procore to push local items to Procore
+- Create endpoint POST /api/sync-from-procore to pull items from Procore
+- Handle OAuth token refresh automatically
+- Store Procore project_id association
+
+### 6. Frontend Considerations (for Side Panel)
+The backend should serve a simple frontend that:
+- Displays in Procore's Side Panel (iframe-friendly)
+- Shows list of punch items with thumbnails
+- Has "Add Item" button that opens camera/file picker
+- Shows sync status with Procore
+- Is responsive for side panel dimensions (~400px width)
+
+## Technical Stack Suggestions
+- **Framework:** Express.js or Fastify (Node.js)
+- **Database:** SQLite (simple) or PostgreSQL (if Replit supports)
+- **Image Storage:** Replit storage or Cloudinary
+- **Authentication:** JWT for API, OAuth for Procore
+
+## Environment Variables Needed
+```
+PROCORE_CLIENT_ID=ppdoB40LEwk70acUUMBAo2_Lpns9PFWR
+PROCORE_CLIENT_SECRET=[Get from Procore Developer Portal]
+PROCORE_SANDBOX_CLIENT_ID=2PR_N3dD9E-7QOnrPeLri8rbfoZIYTx0kW
+PROCORE_REDIRECT_URI=https://autorover.com
+DATABASE_URL=[Your database connection string]
+JWT_SECRET=[Generate a secure random string]
+```
+
+## API Response Format
+All responses should follow this format:
+```json
+{
+  "success": true,
+  "data": { ... },
+  "message": "Optional message"
+}
+```
+
+Error responses:
+```json
+{
+  "success": false,
+  "error": "Error description",
+  "code": "ERROR_CODE"
+}
+```
+
+## Important Notes
+1. **Observational Language:** All descriptions should be observational, not demanding
+   - Good: "There are dishes in the sink"
+   - Bad: "Wash the dishes in the sink"
+
+2. **CORS:** Enable CORS for Procore's domains to allow embedding
+
+3. **Security:**
+   - Validate all inputs
+   - Sanitize file uploads
+   - Use HTTPS only
+   - Implement rate limiting
+
+4. **Procore Sandbox:** Test with sandbox environment first before production
+
+## Getting Started
+1. Set up the Express/Fastify server
+2. Create the database schema
+3. Implement image upload endpoint
+4. Implement punch item CRUD
+5. Add Procore OAuth flow
+6. Implement sync functionality
+7. Build simple frontend for Side Panel
+
+## Testing
+- Test image upload with various file sizes
+- Test Procore OAuth flow in sandbox
+- Test sync functionality
+- Test side panel rendering in Procore

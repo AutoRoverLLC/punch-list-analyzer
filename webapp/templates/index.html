@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoRover | Punch List Analyzer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #16181d;
+            --bg-secondary: #1e2028;
+            --bg-tertiary: #282a33;
+            --accent: #FF6A00;
+            --accent-hover: #ff8533;
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0a0;
+            --success: #22c55e;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --border: #363840;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+
+        /* Header */
+        header {
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo-icon {
+            background: var(--accent);
+            color: white;
+            padding: 0.5rem 0.75rem;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 1rem;
+        }
+
+        .logo-text {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        /* Stats bar */
+        .stats-bar {
+            background: var(--bg-tertiary);
+            padding: 1rem 2rem;
+            display: flex;
+            gap: 2rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .stat {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Main content */
+        main {
+            padding: 2rem;
+        }
+
+        /* Upload section */
+        .upload-section {
+            background: var(--bg-secondary);
+            border: 2px dashed var(--border);
+            border-radius: 12px;
+            padding: 3rem;
+            text-align: center;
+            margin-bottom: 2rem;
+            transition: all 0.3s ease;
+        }
+
+        .upload-section:hover,
+        .upload-section.dragover {
+            border-color: var(--accent);
+            background: var(--bg-tertiary);
+        }
+
+        .upload-section h2 {
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        .upload-section p {
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+        }
+
+        .upload-btn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 0.875rem 2rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .upload-btn:hover {
+            background: var(--accent-hover);
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        /* Items grid */
+        .items-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .items-header h2 {
+            font-weight: 600;
+        }
+
+        .filter-tabs {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .filter-tab {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.875rem;
+            transition: all 0.2s ease;
+        }
+
+        .filter-tab:hover,
+        .filter-tab.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: white;
+        }
+
+        .items-grid {
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        /* Item card */
+        .item-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            display: grid;
+            grid-template-columns: 300px 1fr;
+        }
+
+        .item-image {
+            background: var(--bg-tertiary);
+            aspect-ratio: 4/3;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .item-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .item-content {
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .item-id {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            background: var(--bg-tertiary);
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+        }
+
+        .item-status {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-awaiting_analysis {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--warning);
+        }
+
+        .status-analyzing {
+            background: rgba(99, 102, 241, 0.2);
+            color: #818cf8;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .status-analyzing::before {
+            content: '';
+            width: 12px;
+            height: 12px;
+            border: 2px solid #818cf8;
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        .status-pending_review {
+            background: rgba(99, 102, 241, 0.2);
+            color: #818cf8;
+        }
+
+        .status-approved {
+            background: rgba(34, 197, 94, 0.2);
+            color: var(--success);
+        }
+
+        .status-rejected {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--danger);
+        }
+
+        .item-description {
+            flex: 1;
+            margin-bottom: 1rem;
+        }
+
+        .item-filename {
+            font-size: 1rem;
+            margin-bottom: 0.25rem;
+            color: var(--accent);
+            font-weight: 600;
+            word-break: break-word;
+        }
+
+        .item-original-name {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            opacity: 0.7;
+            margin-bottom: 0.5rem;
+        }
+
+        .item-defect-desc {
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .item-meta {
+            display: flex;
+            gap: 1.5rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .meta-item {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .meta-label {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .meta-value {
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .severity-minor { color: #22c55e; }
+        .severity-moderate { color: #f59e0b; }
+        .severity-major { color: #f97316; }
+        .severity-critical { color: #ef4444; }
+
+        .item-recommendation,
+        .item-details {
+            background: var(--bg-tertiary);
+            padding: 0.75rem 1rem;
+            border-radius: 6px;
+            margin-bottom: 0.75rem;
+        }
+
+        .item-recommendation .meta-label,
+        .item-details .meta-label {
+            display: block;
+            margin-bottom: 0.25rem;
+        }
+
+        .item-recommendation p,
+        .item-details p {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            line-height: 1.4;
+            margin: 0;
+        }
+
+        .item-recommendation p {
+            color: var(--accent);
+            font-weight: 500;
+        }
+
+        .item-actions {
+            display: flex;
+            gap: 0.75rem;
+            margin-top: auto;
+        }
+
+        .btn {
+            padding: 0.625rem 1.25rem;
+            border-radius: 6px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s ease;
+        }
+
+        .btn-approve {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-approve:hover {
+            background: #16a34a;
+        }
+
+        .btn-reject {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-reject:hover {
+            background: #dc2626;
+        }
+
+        .btn-secondary {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border);
+        }
+
+        .btn-accent {
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-accent:hover {
+            background: var(--accent-hover);
+        }
+
+        /* Empty state */
+        .empty-state {
+            text-align: center;
+            padding: 4rem;
+            color: var(--text-secondary);
+        }
+
+        .empty-state svg {
+            width: 64px;
+            height: 64px;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        /* Loading */
+        .loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--border);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Toast notifications */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .toast.success {
+            border-left: 4px solid var(--success);
+        }
+
+        .toast.error {
+            border-left: 4px solid var(--danger);
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .modal-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow: auto;
+            padding: 2rem;
+        }
+
+        .modal h2 {
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+            margin-top: 1.5rem;
+        }
+
+        /* Report section */
+        .report-preview {
+            background: var(--bg-tertiary);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-top: 1rem;
+            max-height: 400px;
+            overflow: auto;
+        }
+
+        .report-preview pre {
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 0.8rem;
+            white-space: pre-wrap;
+            color: var(--text-secondary);
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .item-card {
+                grid-template-columns: 1fr;
+            }
+
+            .item-image {
+                aspect-ratio: 16/9;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">
+            <span class="logo-icon">AR</span>
+            <span class="logo-text">AutoRover</span>
+        </div>
+        <div class="header-actions">
+            <button class="btn btn-secondary" onclick="clearSession()">Clear All</button>
+            <button class="btn btn-accent" onclick="showReportModal()">Generate Report</button>
+        </div>
+    </header>
+
+    <div class="stats-bar">
+        <div class="stat">
+            <span class="stat-value" id="statTotal">0</span>
+            <span class="stat-label">Total Images</span>
+        </div>
+        <div class="stat">
+            <span class="stat-value" id="statAwaiting">0</span>
+            <span class="stat-label">Awaiting Analysis</span>
+        </div>
+        <div class="stat">
+            <span class="stat-value" id="statPending">0</span>
+            <span class="stat-label">Pending Review</span>
+        </div>
+        <div class="stat">
+            <span class="stat-value" id="statApproved">0</span>
+            <span class="stat-label">Approved</span>
+        </div>
+        <div class="stat">
+            <span class="stat-value" id="statRejected">0</span>
+            <span class="stat-label">Rejected</span>
+        </div>
+    </div>
+
+    <main>
+        <section class="upload-section" id="uploadSection">
+            <h2>Upload Construction Images</h2>
+            <p>Drag and drop images here, or click to select files</p>
+            <button class="upload-btn" onclick="document.getElementById('fileInput').click()">
+                Select Images
+            </button>
+            <input type="file" id="fileInput" multiple accept="image/*" onchange="handleFileSelect(event)">
+        </section>
+
+        <section class="items-section">
+            <div class="items-header">
+                <h2>Punch List Items</h2>
+                <div class="filter-tabs">
+                    <button class="filter-tab active" data-filter="all" onclick="setFilter('all')">All</button>
+                    <button class="filter-tab" data-filter="awaiting_analysis" onclick="setFilter('awaiting_analysis')">Awaiting</button>
+                    <button class="filter-tab" data-filter="pending_review" onclick="setFilter('pending_review')">Review</button>
+                    <button class="filter-tab" data-filter="approved" onclick="setFilter('approved')">Approved</button>
+                    <button class="filter-tab" data-filter="rejected" onclick="setFilter('rejected')">Rejected</button>
+                </div>
+            </div>
+
+            <div class="items-grid" id="itemsGrid">
+                <div class="empty-state">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
+                    <h3>No images yet</h3>
+                    <p>Upload some construction images to get started</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Report Modal -->
+    <div class="modal-overlay" id="reportModal">
+        <div class="modal">
+            <h2>Defect Report</h2>
+            <p>This report includes all approved defect items.</p>
+            <div class="report-preview" id="reportPreview">
+                <pre>Loading...</pre>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="closeReportModal()">Close</button>
+                <button class="btn btn-accent" onclick="downloadReport()">Download JSON</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast">
+        <span id="toastMessage"></span>
+    </div>
+
+    <script>
+        let currentFilter = 'all';
+        let allItems = [];
+        let currentReport = null;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            loadItems();
+            setupDragDrop();
+
+            // Auto-refresh every 2 seconds to pick up Claude Code analysis quickly
+            setInterval(loadItems, 2000);
+        });
+
+        // Drag and drop
+        function setupDragDrop() {
+            const uploadSection = document.getElementById('uploadSection');
+
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                uploadSection.addEventListener(eventName, preventDefaults, false);
+            });
+
+            function preventDefaults(e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+
+            ['dragenter', 'dragover'].forEach(eventName => {
+                uploadSection.addEventListener(eventName, () => {
+                    uploadSection.classList.add('dragover');
+                }, false);
+            });
+
+            ['dragleave', 'drop'].forEach(eventName => {
+                uploadSection.addEventListener(eventName, () => {
+                    uploadSection.classList.remove('dragover');
+                }, false);
+            });
+
+            uploadSection.addEventListener('drop', (e) => {
+                const files = e.dataTransfer.files;
+                uploadFiles(files);
+            }, false);
+        }
+
+        // File handling
+        function handleFileSelect(event) {
+            const files = event.target.files;
+            uploadFiles(files);
+        }
+
+        async function uploadFiles(files) {
+            const formData = new FormData();
+            for (let file of files) {
+                formData.append('images', file);
+            }
+
+            showToast('Uploading images...', 'info');
+
+            try {
+                const response = await fetch('/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showToast(`Uploaded ${data.count} image(s). Ask Claude Code to analyze them!`, 'success');
+                    loadItems();
+                } else {
+                    showToast(data.error || 'Upload failed', 'error');
+                }
+            } catch (error) {
+                showToast('Upload failed: ' + error.message, 'error');
+            }
+        }
+
+        // Load items
+        async function loadItems() {
+            try {
+                const response = await fetch('/items');
+                const data = await response.json();
+
+                allItems = data.items;
+                updateStats(data.stats);
+                renderItems();
+            } catch (error) {
+                console.error('Failed to load items:', error);
+            }
+        }
+
+        function updateStats(stats) {
+            document.getElementById('statTotal').textContent = stats.total;
+            document.getElementById('statAwaiting').textContent = stats.awaiting_analysis || 0;
+            document.getElementById('statPending').textContent = stats.pending_review;
+            document.getElementById('statApproved').textContent = stats.approved;
+            document.getElementById('statRejected').textContent = stats.rejected;
+        }
+
+        function setFilter(filter) {
+            currentFilter = filter;
+            document.querySelectorAll('.filter-tab').forEach(tab => {
+                tab.classList.toggle('active', tab.dataset.filter === filter);
+            });
+            renderItems();
+        }
+
+        function renderItems() {
+            const grid = document.getElementById('itemsGrid');
+
+            let filteredItems = allItems;
+            if (currentFilter !== 'all') {
+                filteredItems = allItems.filter(item => item.status === currentFilter);
+            }
+
+            if (filteredItems.length === 0) {
+                grid.innerHTML = `
+                    <div class="empty-state">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                        </svg>
+                        <h3>No items found</h3>
+                        <p>${currentFilter === 'all' ? 'Upload some construction images to get started' : 'No items with this status'}</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = filteredItems.map(item => {
+                const analysis = item.analysis || {};
+                const hasAnalysis = analysis.description;
+
+                return `
+                    <div class="item-card" data-id="${item.id}">
+                        <div class="item-image">
+                            <img src="/uploads/${item.filename}" alt="${item.original_name}"
+                                 onclick="window.open('/uploads/${item.filename}', '_blank')">
+                        </div>
+                        <div class="item-content">
+                            <div class="item-header">
+                                <span class="item-id">#${item.id}</span>
+                                <span class="item-status status-${item.status}">${item.status.replace('_', ' ')}</span>
+                            </div>
+
+                            <div class="item-description">
+                                <h3 class="item-filename">${item.filename}</h3>
+                                <p class="item-original-name">Original: ${item.original_name}</p>
+                                <p class="item-defect-desc">${item.status === 'awaiting_analysis' ? '<em>⏳ Awaiting Claude Code analysis - ask Claude to analyze!</em>' : (hasAnalysis ? analysis.description : '<em>No analysis yet</em>')}</p>
+                            </div>
+
+                            ${hasAnalysis ? `
+                                <div class="item-meta">
+                                    <div class="meta-item">
+                                        <span class="meta-label">Room</span>
+                                        <span class="meta-value">${analysis.room || 'N/A'}</span>
+                                    </div>
+                                    <div class="meta-item">
+                                        <span class="meta-label">Trade</span>
+                                        <span class="meta-value">${analysis.trade || 'N/A'}</span>
+                                    </div>
+                                    <div class="meta-item">
+                                        <span class="meta-label">Type</span>
+                                        <span class="meta-value">${analysis.defect_type || 'N/A'}</span>
+                                    </div>
+                                    <div class="meta-item">
+                                        <span class="meta-label">Severity</span>
+                                        <span class="meta-value severity-${analysis.severity || 'minor'}">${analysis.severity || 'N/A'}</span>
+                                    </div>
+                                    <div class="meta-item">
+                                        <span class="meta-label">Est. Time</span>
+                                        <span class="meta-value">${analysis.estimated_repair_time || 'N/A'}</span>
+                                    </div>
+                                </div>
+                                ${analysis.recommended_action ? `
+                                <div class="item-recommendation">
+                                    <span class="meta-label">Recommended Action</span>
+                                    <p>${analysis.recommended_action}</p>
+                                </div>
+                                ` : ''}
+                                ${analysis.details ? `
+                                <div class="item-details">
+                                    <span class="meta-label">Details</span>
+                                    <p>${analysis.details}</p>
+                                </div>
+                                ` : ''}
+                            ` : ''}
+
+                            <div class="item-actions">
+                                ${item.status === 'awaiting_analysis' ? `
+                                    <button class="btn btn-secondary" disabled>Awaiting Analysis</button>
+                                ` : ''}
+                                ${item.status === 'pending_review' ? `
+                                    <button class="btn btn-approve" onclick="approveItem('${item.id}')">Approve</button>
+                                    <button class="btn btn-reject" onclick="rejectItem('${item.id}')">Reject</button>
+                                ` : ''}
+                                ${item.status === 'approved' ? `
+                                    <button class="btn btn-secondary" onclick="rejectItem('${item.id}')">Move to Rejected</button>
+                                ` : ''}
+                                ${item.status === 'rejected' ? `
+                                    <button class="btn btn-secondary" onclick="approveItem('${item.id}')">Move to Approved</button>
+                                ` : ''}
+                                <button class="btn btn-secondary" onclick="deleteItem('${item.id}')">Delete</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Actions
+        async function approveItem(id) {
+            try {
+                const response = await fetch(`/items/${id}/approve`, { method: 'POST' });
+                const data = await response.json();
+                if (data.success) {
+                    showToast('Item approved', 'success');
+                    loadItems();
+                }
+            } catch (error) {
+                showToast('Failed to approve item', 'error');
+            }
+        }
+
+        async function rejectItem(id) {
+            try {
+                const response = await fetch(`/items/${id}/reject`, { method: 'POST' });
+                const data = await response.json();
+                if (data.success) {
+                    showToast('Item rejected', 'success');
+                    loadItems();
+                }
+            } catch (error) {
+                showToast('Failed to reject item', 'error');
+            }
+        }
+
+        async function deleteItem(id) {
+            if (!confirm('Delete this item?')) return;
+
+            try {
+                const response = await fetch(`/items/${id}/delete`, { method: 'POST' });
+                const data = await response.json();
+                if (data.success) {
+                    showToast('Item deleted', 'success');
+                    loadItems();
+                }
+            } catch (error) {
+                showToast('Failed to delete item', 'error');
+            }
+        }
+
+        async function clearSession() {
+            if (!confirm('Clear all items and start fresh?')) return;
+
+            try {
+                const response = await fetch('/clear', { method: 'POST' });
+                const data = await response.json();
+                if (data.success) {
+                    showToast('Session cleared', 'success');
+                    loadItems();
+                }
+            } catch (error) {
+                showToast('Failed to clear session', 'error');
+            }
+        }
+
+        // Report
+        async function showReportModal() {
+            const modal = document.getElementById('reportModal');
+            const preview = document.getElementById('reportPreview');
+            modal.classList.add('show');
+
+            try {
+                const response = await fetch('/report');
+                const data = await response.json();
+                currentReport = data.report;
+                preview.innerHTML = `<pre>${JSON.stringify(data.report, null, 2)}</pre>`;
+                showToast(`Report saved to ${data.saved_to}`, 'success');
+            } catch (error) {
+                preview.innerHTML = '<pre>Failed to generate report</pre>';
+            }
+        }
+
+        function closeReportModal() {
+            document.getElementById('reportModal').classList.remove('show');
+        }
+
+        function downloadReport() {
+            if (!currentReport) return;
+
+            const blob = new Blob([JSON.stringify(currentReport, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `defect_report_${currentReport.report_id}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // Toast
+        function showToast(message, type = 'info') {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toastMessage');
+
+            toast.className = 'toast ' + type;
+            toastMessage.textContent = message;
+            toast.classList.add('show');
+
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Close modal on overlay click
+        document.getElementById('reportModal').addEventListener('click', (e) => {
+            if (e.target.id === 'reportModal') {
+                closeReportModal();
+            }
+        });
+    </script>
+</body>
+</html>
